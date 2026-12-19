@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #0D0E12;
+    --surface: #14161C;
+    --elevated: #1C1F26;
+    --border: #232731;
+    --gold: #C59B27;
+    --gold-subtle: #CDAE83;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+  }
+
+  html.light-theme {
+    --bg-main: #FFFFFF;
+    --surface: #F8F9FA;
+    --elevated: #E9ECEF;
+    --border: #CED4DA;
+    --gold: #C59B27;
+    --gold-subtle: #A67C1E;
+    --text-primary: #0B132B;
+    --text-secondary: #495057;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  button, input, select, textarea {
+    min-height: 44px;
+  }
+}
+
+/* Dynamic theme classes mapping to CSS variables */
+.bg-obsidian-main { background-color: var(--bg-main) !important; }
+.bg-obsidian-surface { background-color: var(--surface) !important; }
+.bg-obsidian-elevated { background-color: var(--elevated) !important; }
+.border-obsidian { border-color: var(--border) !important; }
+.text-gold-primary { color: var(--gold) !important; }
+.text-gold-subtle { color: var(--gold-subtle) !important; }
+.bg-gold-primary { background-color: var(--gold) !important; }
+.border-gold-primary { border-color: var(--gold) !important; }
+
+/* Global light-theme overrides for hardcoded dark classes */
+html.light-theme .bg-\[\#0D0E12\],
+html.light-theme .bg-\[\#14161C\],
+html.light-theme .bg-\[\#1C1F26\] {
+  background-color: var(--surface) !important;
+  color: var(--text-primary) !important;
+}
+
+html.light-theme .border-\[\#232731\],
+html.light-theme .border-\[\#2A2E39\] {
+  border-color: var(--border) !important;
+}
+
+html.light-theme .text-\[\#F8FAFC\] {
+  color: var(--text-primary) !important;
+}
+
+html.light-theme .text-\[\#94A3B8\] {
+  color: var(--text-secondary) !important;
+}
+
+html.light-theme input,
+html.light-theme select,
+html.light-theme textarea {
+  background-color: #FFFFFF !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+}

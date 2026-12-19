@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isMentor() {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isSignedIn() && exists(path) && 
+        get(path).data != null &&
+        'roles' in get(path).data && 
+        ('mentor' in get(path).data.roles || 'admin' in get(path).data.roles);
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid) || isMentor();
+    }
+
+    match /groups/{groupId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /subscriptions/{uid} {
+      allow read, write: if isOwner(uid) || isMentor();
+    }
+
+    match /daily_logs/{logId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /moments/{momentId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /assessments/{uid} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /timeline_blocks/{blockDocId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /worksheets/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /stage4_final/{uid} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /individual_sessions/{uid}/items/{sessionId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /announcements/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /external_links/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /ai_memory_nodes/{id} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}

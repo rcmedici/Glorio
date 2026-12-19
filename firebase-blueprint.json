@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "User": {
+      "name": "User",
+      "fields": {
+        "id": { "type": "string", "required": true },
+        "email": { "type": "string", "required": true },
+        "full_name": { "type": "string", "required": true },
+        "nickname": { "type": "string", "required": false },
+        "whatsapp": { "type": "string", "required": false },
+        "birth_date": { "type": "string", "required": false },
+        "marital_status": { "type": "string", "required": false },
+        "has_children": { "type": "boolean", "required": false },
+        "children_details": { "type": "string", "required": false },
+        "profession": { "type": "string", "required": false },
+        "avatar_url": { "type": "string", "required": false },
+        "roles": { "type": "array", "required": true },
+        "mentor_id": { "type": "string", "required": false },
+        "group_ids": { "type": "array", "required": false },
+        "process_type": { "type": "string", "required": true },
+        "active": { "type": "boolean", "required": true },
+        "profile_completed": { "type": "boolean", "required": true },
+        "stage5_unlocked_manual": { "type": "boolean", "required": true },
+        "termsAccepted": { "type": "boolean", "required": true },
+        "termsVersion": { "type": "string", "required": false },
+        "termsAcceptedAt": { "type": "string", "required": false },
+        "created_at": { "type": "string", "required": true }
+      }
+    }
+  },
+  "firestore": {
+    "paths": {
+      "users/{uid}": { "entity": "User", "read": "auth != null", "write": "auth != null && auth.uid == uid" },
+      "groups/{groupId}": { "read": "auth != null", "write": "auth != null" },
+      "subscriptions/{uid}": { "read": "auth != null", "write": "auth != null" },
+      "daily_logs/{logId}": { "read": "auth != null", "write": "auth != null" },
+      "moments/{momentId}": { "read": "auth != null", "write": "auth != null" },
+      "assessments/{uid}": { "read": "auth != null", "write": "auth != null" },
+      "timeline_blocks/{blockDocId}": { "read": "auth != null", "write": "auth != null" },
+      "worksheets/{id}": { "read": "auth != null", "write": "auth != null" },
+      "stage4_final/{uid}": { "read": "auth != null", "write": "auth != null" },
+      "individual_sessions/{uid}/items/{sessionId}": { "read": "auth != null", "write": "auth != null" },
+      "announcements/{id}": { "read": "auth != null", "write": "auth != null" },
+      "external_links/{id}": { "read": "auth != null", "write": "auth != null" },
+      "ai_memory_nodes/{id}": { "read": "auth != null", "write": "auth != null" }
+    }
+  }
+}

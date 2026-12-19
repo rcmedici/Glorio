@@ -1,0 +1,6 @@
+{
+  "name": "GLORIO",
+  "description": "Aplicativo web progressivo de engenharia comportamental e reprocessamento emocional",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
