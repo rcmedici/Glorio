@@ -8,6 +8,9 @@ import { ChevronLeft, HelpCircle, Mic, ArrowRight, Shield } from 'lucide-react';
 import { WorksheetModel, UserProfile } from '../../../types/glorio';
 import { saveDocument } from '../../../lib/repository';
 
+import { stopNarration } from '../../../lib/breathNarration';
+import { screenReaderTts } from '../../../lib/screenReaderTts';
+
 interface WorksheetsHubProps {
   user: UserProfile;
   onBack: () => void;
@@ -43,29 +46,27 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0E12] text-[#F8FAFC] pb-28">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-[#14161C]/90 backdrop-blur-md border-b border-[#232731] px-6 py-4 flex items-center justify-between">
-        <button 
-          type="button" 
-          onClick={onBack}
-          className="p-2 bg-[#1C1F26] border border-[#232731] rounded-xl text-[#94A3B8] hover:text-[#F8FAFC] transition-all cursor-pointer"
+    <div className="fixed inset-0 z-50 w-screen h-dvh bg-[#0D0E12] text-[#F8FAFC] overflow-y-auto pb-28">
+      {/* Unified Fixed Header */}
+      <div className="sticky top-0 z-50 bg-[#14161C] border-b border-[#2A2E39] px-4 py-3 flex items-center justify-between">
+        <span className="text-xs font-bold font-['Montserrat'] uppercase tracking-widest text-[#CDAE83]">
+          PRANCHETAS DE REPROCESSAMENTO
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            stopNarration();
+            screenReaderTts.stopScreenReader();
+            onBack();
+          }}
+          className="p-2 bg-[#1C1F26] border border-[#232731] rounded-xl text-[#F8FAFC] hover:opacity-80 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <span>Fechar</span>
+          <span className="text-[#CDAE83] font-bold text-sm">×</span>
         </button>
-        <div className="text-center">
-          <h1 className="text-base font-bold font-['Montserrat'] tracking-wider">Caderno de Campo</h1>
-          <span className="text-[10px] text-[#C59B27] font-semibold">· Salvo</span>
-        </div>
-        <button 
-          type="button" 
-          className="p-2 bg-[#1C1F26] border border-[#232731] rounded-xl text-[#94A3B8] hover:text-[#F8FAFC] transition-all cursor-pointer"
-        >
-          <HelpCircle className="w-4 h-4" />
-        </button>
-      </header>
+      </div>
 
-      <div className="max-w-xl mx-auto px-4 pt-4 space-y-6">
+      <div className="max-w-xl mx-auto px-4 py-6 space-y-6">
         
         {/* Tabs Segmented Control */}
         <div className="grid grid-cols-3 p-1.5 bg-[#14161C] border border-[#232731] rounded-2xl">
@@ -80,7 +81,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
               onClick={() => setActiveTab(tab.id as any)}
               className={`py-2.5 rounded-xl text-xs font-['Montserrat'] font-bold transition-all cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-[#1C1F26] text-[#C59B27] shadow'
+                  ? 'bg-[#1C1F26] text-[#CDAE83] shadow'
                   : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
@@ -112,10 +113,10 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
                   maxLength={500}
                   value={fact}
                   onChange={e => setFact(e.target.value)}
-                  className="w-full bg-[#1C1F26] border border-[#232731] rounded-2xl p-4 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#C59B27] transition-all resize-none"
+                  className="w-full bg-[#1C1F26] border border-[#232731] rounded-2xl p-4 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#CDAE83] transition-all resize-none"
                 />
                 <div className="absolute bottom-3 right-3 flex items-center gap-2">
-                  <button type="button" className="text-[#94A3B8] hover:text-[#C59B27]">
+                  <button type="button" className="text-[#94A3B8] hover:text-[#CDAE83]">
                     <Mic className="w-4 h-4" />
                   </button>
                   <span className="text-[10px] text-[#94A3B8]">{fact.length}/500</span>
@@ -125,7 +126,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
 
             {/* VS Divider */}
             <div className="flex items-center justify-center">
-              <span className="px-3 py-1 bg-[#14161C] border border-[#232731] rounded-full text-[10px] font-bold text-[#C59B27] uppercase">
+              <span className="px-3 py-1 bg-[#14161C] border border-[#232731] rounded-full text-[10px] font-bold text-[#CDAE83] uppercase">
                 VS
               </span>
             </div>
@@ -142,10 +143,10 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
                   maxLength={500}
                   value={story}
                   onChange={e => setStory(e.target.value)}
-                  className="w-full bg-[#1C1F26] border border-[#232731] rounded-2xl p-4 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#C59B27] transition-all resize-none"
+                  className="w-full bg-[#1C1F26] border border-[#232731] rounded-2xl p-4 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#CDAE83] transition-all resize-none"
                 />
                 <div className="absolute bottom-3 right-3 flex items-center gap-2">
-                  <button type="button" className="text-[#94A3B8] hover:text-[#C59B27]">
+                  <button type="button" className="text-[#94A3B8] hover:text-[#CDAE83]">
                     <Mic className="w-4 h-4" />
                   </button>
                   <span className="text-[10px] text-[#94A3B8]">{story.length}/500</span>
@@ -167,7 +168,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
                     onClick={() => setPrimaryWound(w)}
                     className={`py-2 px-4 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                       primaryWound === w
-                        ? 'bg-[#C59B27]/20 border-[#C59B27] text-[#C59B27]'
+                        ? 'bg-[#CDAE83]/20 border-[#CDAE83] text-[#CDAE83]'
                         : 'bg-[#1C1F26] border-[#232731] text-[#94A3B8] hover:text-[#F8FAFC]'
                     }`}
                   >
@@ -186,7 +187,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
                   </span>
                   <p className="text-[11px] text-[#94A3B8]">Nível de ativação emocional (Estado de Impacto Doloroso)</p>
                 </div>
-                <span className="w-10 h-10 bg-[#1C1F26] border border-[#232731] rounded-2xl flex items-center justify-center text-sm font-bold text-[#C59B27]">
+                <span className="w-10 h-10 bg-[#1C1F26] border border-[#232731] rounded-2xl flex items-center justify-center text-sm font-bold text-[#CDAE83]">
                   {eidInitial}
                 </span>
               </div>
@@ -196,7 +197,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
                 max="10"
                 value={eidInitial}
                 onChange={e => setEidInitial(parseInt(e.target.value, 10))}
-                className="w-full accent-[#C59B27] cursor-pointer pt-2"
+                className="w-full accent-[#CDAE83] cursor-pointer pt-2"
               />
             </div>
 
@@ -205,7 +206,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="w-full py-4 bg-[#C59B27] text-[#0D0E12] font-['Montserrat'] font-bold text-sm tracking-wider uppercase rounded-2xl hover:bg-[#b08822] shadow-lg shadow-[#C59B27]/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-4 bg-[#CDAE83] text-[#0D0E12] font-['Montserrat'] font-bold text-sm tracking-wider uppercase rounded-2xl hover:bg-[#D8BC94] shadow-lg shadow-[#CDAE83]/20 transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <span>{saving ? 'Salvando...' : 'Salvar e Seguir para o Reprocessamento (3P)'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -218,7 +219,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
 
         {activeTab === 'gabarito_2' && (
           <div className="bg-[#14161C] border border-[#232731] rounded-3xl p-6 text-center space-y-4">
-            <h3 className="text-sm font-bold font-['Montserrat'] text-[#C59B27]">Gabarito 2 · Reprocessamento em 3P</h3>
+            <h3 className="text-sm font-bold font-['Montserrat'] text-[#CDAE83]">Gabarito 2 · Reprocessamento em 3P</h3>
             <p className="text-xs text-[#94A3B8]">
               Ferramenta de observador neutro (Cinema Mental e Duplo Suspiro Fisiológico). Restrito ao autogoverno sem imersão em 1ª Posição.
             </p>
@@ -227,7 +228,7 @@ export const WorksheetsHub: React.FC<WorksheetsHubProps> = ({ user, onBack }) =>
 
         {activeTab === 'gabarito_3' && (
           <div className="bg-[#14161C] border border-[#232731] rounded-3xl p-6 text-center space-y-4">
-            <h3 className="text-sm font-bold font-['Montserrat'] text-[#C59B27]">Gabarito 3 · Mesa de Aliança</h3>
+            <h3 className="text-sm font-bold font-['Montserrat'] text-[#CDAE83]">Gabarito 3 · Mesa de Aliança</h3>
             <p className="text-xs text-[#94A3B8]">
               Saneamento financeiro, custo fixo, reserva de paz e pacto de transparência familiar.
             </p>

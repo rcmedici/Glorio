@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Mail, Lock, Eye, EyeOff, User, Phone, RefreshCw } from 'lucide-react';
 import { 
   signInWithEmailAndPassword, 
@@ -16,6 +16,7 @@ import {
 import { auth, googleProvider } from '../../lib/firebase';
 import { saveDocument, getDocument } from '../../lib/repository';
 import { UserProfile } from '../../types/glorio';
+import { getGlobalSettings } from '../../lib/globalSettings';
 
 interface AuthScreenProps {
   initialMode?: 'signin' | 'signup';
@@ -33,6 +34,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
   const [pendingUser, setPendingUser] = useState<any>(null);
+  const [authTermsNotice, setAuthTermsNotice] = useState('Ao prosseguir, você concorda com os termos e diretrizes de conduta definidos na plataforma.');
+
+  useEffect(() => {
+    getGlobalSettings().then(settings => {
+      if (settings?.authTermsNotice) {
+        setAuthTermsNotice(settings.authTermsNotice);
+      }
+      if (settings?.platformName) {
+        document.title = settings.platformName;
+      }
+    });
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +96,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
           roles: ['client'],
           mentor_id: '',
           group_ids: [],
-          process_type: inviteToken ? 'consultoria_individual' : 'annual_app',
+          process_type: inviteToken ? 'individual' : 'grupo',
           active: true,
           profile_completed: false,
           stage5_unlocked_manual: false,
@@ -131,7 +144,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
           roles: ['client'],
           mentor_id: '',
           group_ids: [],
-          process_type: 'annual_app',
+          process_type: 'grupo',
           active: true,
           profile_completed: false,
           stage5_unlocked_manual: false,
@@ -197,15 +210,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
     return (
       <div className="min-h-screen bg-[#0D0E12] text-[#F8FAFC] flex flex-col items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md mx-auto bg-[#14161C] border border-[#232731] rounded-3xl p-8 shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 bg-[#C59B27]/10 border border-[#C59B27]/30 rounded-2xl flex items-center justify-center mx-auto text-[#C59B27]">
+          <div className="w-16 h-16 bg-[#CDAE83]/10 border border-[#CDAE83]/30 rounded-2xl flex items-center justify-center mx-auto text-[#CDAE83]">
             <Mail className="w-8 h-8" />
           </div>
           <div>
             <h2 className="text-2xl font-bold font-['Montserrat'] text-[#F8FAFC] mb-2">
-              Confirme seu E-mail
+              Confirme seu E-mail <span className="text-[#CDAE83]">*</span>
             </h2>
             <p className="text-xs text-[#94A3B8] leading-relaxed">
-              Enviamos um link de validação para <span className="text-[#C59B27] font-semibold">{email || auth.currentUser?.email}</span>. Clique no link do e-mail para confirmar seu cadastro.
+              Enviamos um link de validação para <span className="text-[#CDAE83] font-semibold">{email || auth.currentUser?.email}</span>. Clique no link do e-mail para confirmar seu cadastro.
             </p>
           </div>
 
@@ -216,7 +229,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
           )}
 
           {infoMsg && (
-            <div className="p-3 bg-emerald-950/40 border border-emerald-800 text-emerald-200 text-xs rounded-xl">
+            <div className="p-3 bg-[#CDAE83]/15 border border-[#CDAE83]/40 text-[#CDAE83] text-xs rounded-xl">
               {infoMsg}
             </div>
           )}
@@ -225,7 +238,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
             <button
               type="button"
               onClick={handleCheckVerification}
-              className="w-full py-4 bg-[#C59B27] text-[#0D0E12] font-['Montserrat'] font-bold text-sm tracking-wider uppercase rounded-2xl hover:bg-[#b08822] shadow-lg shadow-[#C59B27]/20 transition-all cursor-pointer"
+              className="w-full py-4 bg-[#CDAE83] text-[#0D0E12] font-['Montserrat'] font-bold text-sm tracking-wider uppercase rounded-2xl hover:bg-[#D8BC94] shadow-lg shadow-[#CDAE83]/20 transition-all cursor-pointer"
             >
               Já Verifiquei Meu E-mail
             </button>
@@ -244,28 +257,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
     );
   }
 
+  const isLight = typeof document !== 'undefined' && document.documentElement.classList.contains('light-theme');
+
   return (
-    <div className="min-h-screen bg-[#0D0E12] text-[#F8FAFC] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="min-h-screen bg-[#0D0E12] light:bg-[#FAF9F6] text-[#F8FAFC] light:text-[#0B132B] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
       <div className="w-full max-w-md mx-auto py-8">
         
         {/* Shield Emblem & Header */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-20 bg-gradient-to-b from-[#C59B27]/20 to-[#14161C] border border-[#C59B27] rounded-b-2xl flex items-center justify-center relative shadow-lg shadow-[#C59B27]/10 mb-4">
-            <div className="absolute -top-2 text-[#C59B27]">👑</div>
-            <span className="text-2xl font-black font-['Montserrat'] text-[#C59B27]">G</span>
-          </div>
+          <img src={isLight ? '/claro-icon-192x192.png' : '/escuro-icon-192x192.png'} alt="GLORIO" className={`w-16 h-16 object-contain mb-3 rounded-2xl ${isLight ? 'grayscale' : ''}`} />
           <h1 className="text-3xl font-extrabold font-['Montserrat'] tracking-wider text-[#F8FAFC] mb-1">
             GLORIO
           </h1>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#CDAE83]">
-            {mode === 'signup' ? 'Criação de Conta Exclusiva' : 'Autovergoverno e Alinhamento Masculino'}
+            {mode === 'signup' ? 'Criação de Conta Exclusiva' : 'Autogoverno e Alinhamento Masculino'}
           </p>
         </div>
 
         {/* Invite Banner if present */}
         {inviteToken && (
-          <div className="mb-6 p-4 bg-[#C59B27]/10 border border-[#C59B27]/40 rounded-2xl text-center">
-            <span className="text-xs font-semibold text-[#C59B27] block mb-1">
+          <div className="mb-6 p-4 bg-[#CDAE83]/10 border border-[#CDAE83]/40 rounded-2xl text-center">
+            <span className="text-xs font-semibold text-[#CDAE83] block mb-1">
               Convite Especial Ativo
             </span>
             <p className="text-xs text-[#94A3B8]">
@@ -281,7 +293,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
         )}
 
         {infoMsg && (
-          <div className="mb-4 p-3 bg-emerald-950/40 border border-emerald-800 text-emerald-200 text-xs rounded-xl">
+          <div className="mb-4 p-3 bg-[#CDAE83]/15 border border-[#CDAE83]/40 text-[#CDAE83] text-xs rounded-xl">
             {infoMsg}
           </div>
         )}
@@ -292,7 +304,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
             <>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#CDAE83] mb-1.5">
-                  Nome Completo
+                  Nome Completo <span className="text-[#CDAE83]">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-[#94A3B8]">
@@ -304,7 +316,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Seu nome completo"
-                    className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#C59B27] transition-all"
+                    className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#CDAE83] transition-all"
                   />
                 </div>
               </div>
@@ -322,7 +334,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="(11) 99999-9999"
-                    className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#C59B27] transition-all"
+                    className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#CDAE83] transition-all"
                   />
                 </div>
               </div>
@@ -331,7 +343,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#CDAE83] mb-1.5">
-              E-mail
+              E-mail <span className="text-[#CDAE83]">*</span>
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-[#94A3B8]">
@@ -343,14 +355,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="seu.nome@exemplo.com"
-                className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#C59B27] transition-all"
+                className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#CDAE83] transition-all"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#CDAE83] mb-1.5">
-              Senha
+              Senha <span className="text-[#CDAE83]">*</span>
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-[#94A3B8]">
@@ -362,7 +374,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-12 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#C59B27] transition-all"
+                className="w-full bg-[#14161C] border border-[#232731] rounded-2xl py-3.5 pl-11 pr-12 text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#CDAE83] transition-all"
               />
               <button
                 type="button"
@@ -389,7 +401,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-[#C59B27] text-[#0D0E12] font-['Montserrat'] font-bold text-sm tracking-wider uppercase rounded-2xl hover:bg-[#b08822] shadow-lg shadow-[#C59B27]/20 transition-all cursor-pointer flex items-center justify-center mt-2"
+            className="w-full py-4 bg-[#CDAE83] text-[#0D0E12] font-['Montserrat'] font-bold text-sm tracking-wider uppercase rounded-2xl hover:bg-[#D8BC94] shadow-lg shadow-[#CDAE83]/20 transition-all cursor-pointer flex items-center justify-center mt-2"
           >
             {loading ? 'Processando...' : mode === 'signin' ? 'Entrar' : 'Criar Conta'}
           </button>
@@ -407,7 +419,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
           <button
             onClick={handleGoogleSSO}
             disabled={loading}
-            className="w-full py-3.5 bg-[#14161C] border border-[#232731] rounded-2xl flex items-center justify-center gap-3 text-sm font-semibold text-[#F8FAFC] hover:border-[#C59B27]/50 transition-all cursor-pointer"
+            className="w-full py-3.5 bg-[#14161C] border border-[#232731] rounded-2xl flex items-center justify-center gap-3 text-sm font-semibold text-[#F8FAFC] hover:border-[#CDAE83]/50 transition-all cursor-pointer"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
@@ -420,7 +432,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signin', 
         </div>
 
         <p className="text-[11px] text-center text-[#94A3B8] mt-6">
-          Ao continuar, você concorda com nossos Termos de Uso.
+          {authTermsNotice}
         </p>
 
       </div>

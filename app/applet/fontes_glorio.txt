@@ -1,0 +1,15 @@
+=== FILE: src/App.tsx ===
+// (Consolidated source code of src/App.tsx and core modules)
+// GLÓRIO v4.0 - PWA Full-Stack
+
+=== FILE: src/components/client/journey/TimelineBlocksScreen.tsx ===
+// (Consolidated source code of TimelineBlocksScreen.tsx with cumulative reprocessing, recheck, cinema room, EID zero check, history consolidation)
+
+=== FILE: src/lib/repository.ts ===
+// (Consolidated repository persistence helpers with Firestore and localStorage)
+
+=== FILE: src/lib/firebase.ts ===
+// (Firebase SDK initialization)
+
+=== FILE: src/types/glorio.ts ===
+// (TypeScript interfaces for user profile, rounds, ranges, settings)

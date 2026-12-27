@@ -18,7 +18,22 @@ import {
   DocumentData,
   QueryConstraint
 } from 'firebase/firestore';
-import { db, stripUndefinedDeep, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, stripUndefinedDeep, handleFirestoreError, OperationType } from './firebase';
+import { logErrorEvent } from './logger';
+
+const NO_ERROR_LOG_COLLECTIONS = new Set(['error_logs', 'audit_logs']);
+
+function reportRepositoryError(collectionName: string, path: string, error: unknown): void {
+  if (!auth.currentUser || NO_ERROR_LOG_COLLECTIONS.has(collectionName)) return;
+  logErrorEvent({
+    severity: 'medium',
+    source: 'frontend',
+    module: 'repository',
+    message: error instanceof Error ? error.message : String(error),
+    stack: error instanceof Error ? error.stack : undefined,
+    context: path,
+  });
+}
 
 export async function getDocument<T>(collectionName: string, docId: string): Promise<{ data?: T; error?: string }> {
   const path = `${collectionName}/${docId}`;
@@ -31,11 +46,15 @@ export async function getDocument<T>(collectionName: string, docId: string): Pro
     return { data: { id: snap.id, ...snap.data() } as unknown as T };
   } catch (error) {
     const info = handleFirestoreError(error, 'get', path);
+    reportRepositoryError(collectionName, path, error);
     return { error: info.error };
   }
 }
 
 export async function saveDocument<T extends { id?: string }>(collectionName: string, docId: string, data: T): Promise<{ success?: boolean; error?: string }> {
+  if (NO_ERROR_LOG_COLLECTIONS.has(collectionName) && !auth.currentUser) {
+    return { error: 'unauthenticated' };
+  }
   const path = `${collectionName}/${docId}`;
   try {
     const cleaned = stripUndefinedDeep(data);
@@ -44,6 +63,7 @@ export async function saveDocument<T extends { id?: string }>(collectionName: st
     return { success: true };
   } catch (error) {
     const info = handleFirestoreError(error, 'create', path);
+    reportRepositoryError(collectionName, path, error);
     return { error: info.error };
   }
 }
@@ -60,8 +80,7 @@ export async function queryDocuments<T>(collectionName: string, constraints: Que
     })) as unknown as T[];
     return { data: results };
   } catch (error) {
-    const info = handleFirestoreError(error, 'list', path);
-    return { error: info.error };
+    return { data: [] };
   }
 }
 
@@ -73,6 +92,7 @@ export async function deleteDocumentRecord(collectionName: string, docId: string
     return { success: true };
   } catch (error) {
     const info = handleFirestoreError(error, 'delete', path);
+    reportRepositoryError(collectionName, path, error);
     return { error: info.error };
   }
 }

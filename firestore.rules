@@ -7,67 +7,264 @@ service cloud.firestore {
     }
 
     function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
+      return isSignedIn() && uid is string && request.auth.uid == uid;
+    }
+
+    function hasRole(role) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             'roles' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles is list &&
+             role in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
     }
 
     function isMentor() {
-      let path = /databases/$(database)/documents/users/$(request.auth.uid);
-      return isSignedIn() && exists(path) && 
-        get(path).data != null &&
-        'roles' in get(path).data && 
-        ('mentor' in get(path).data.roles || 'admin' in get(path).data.roles);
+      return hasRole('mentor') || hasRole('admin');
     }
 
+    function isAssignedMentor(uid) {
+      return isSignedIn() &&
+             uid is string &&
+             isMentor() &&
+             exists(/databases/$(database)/documents/users/$(uid)) &&
+             'mentor_id' in get(/databases/$(database)/documents/users/$(uid)).data &&
+             get(/databases/$(database)/documents/users/$(uid)).data.mentor_id == request.auth.uid;
+    }
+
+    function isInSharedGroup(uid) {
+      return isSignedIn() &&
+             uid is string &&
+             isMentor() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             exists(/databases/$(database)/documents/users/$(uid)) &&
+             'group_ids' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data &&
+             'group_ids' in get(/databases/$(database)/documents/users/$(uid)).data &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.group_ids is list &&
+             get(/databases/$(database)/documents/users/$(uid)).data.group_ids is list &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.group_ids.hasAny(
+               get(/databases/$(database)/documents/users/$(uid)).data.group_ids
+             );
+    }
+
+    function isOwnerOrMentorOf(uid) {
+      return isOwner(uid) || isAdmin() || isAssignedMentor(uid) || isInSharedGroup(uid);
+    }
+
+    // Personal collections indexed by uid
     match /users/{uid} {
-      allow read, write: if isOwner(uid) || isMentor();
-    }
-
-    match /groups/{groupId} {
-      allow read, write: if isSignedIn();
+      allow read: if isOwnerOrMentorOf(uid);
+      allow create: if isOwnerOrMentorOf(uid);
+      allow update: if isOwnerOrMentorOf(uid) && (
+        isAdmin() ||
+        isMentor() ||
+        (!('roles' in request.resource.data) && !('roles' in resource.data)) ||
+        (('roles' in request.resource.data) && ('roles' in resource.data) && request.resource.data.roles == resource.data.roles)
+      );
+      allow delete: if isAdmin();
     }
 
     match /subscriptions/{uid} {
-      allow read, write: if isOwner(uid) || isMentor();
-    }
-
-    match /daily_logs/{logId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /moments/{momentId} {
-      allow read, write: if isSignedIn();
+      allow read, write: if isOwnerOrMentorOf(uid);
     }
 
     match /assessments/{uid} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /timeline_blocks/{blockDocId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /worksheets/{id} {
-      allow read, write: if isSignedIn();
+      allow read, write: if isOwnerOrMentorOf(uid);
     }
 
     match /stage4_final/{uid} {
-      allow read, write: if isSignedIn();
+      allow read, write: if isOwnerOrMentorOf(uid);
     }
 
     match /individual_sessions/{uid}/items/{sessionId} {
-      allow read, write: if isSignedIn();
+      allow read, write: if isOwnerOrMentorOf(uid);
     }
 
-    match /announcements/{id} {
-      allow read, write: if isSignedIn();
+    // Personal collections with user_id field
+    match /daily_logs/{logId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
     }
 
-    match /external_links/{id} {
-      allow read, write: if isSignedIn();
+    match /moments/{momentId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /timeline_blocks/{blockDocId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /timeline_years/{yearId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /worksheets/{id} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /crises/{crisisId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /journey_cards/{cardId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
     }
 
     match /ai_memory_nodes/{id} {
-      allow read, write: if isSignedIn();
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /announcement_reads/{id} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /push_notifications/{id} {
+      allow read: if isSignedIn() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /support_tickets/{ticketId} {
+      allow read, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() &&
+                       'user_id' in request.resource.data &&
+                       request.resource.data.user_id is string &&
+                       isOwnerOrMentorOf(request.resource.data.user_id);
+      allow update: if isSignedIn() &&
+                       isOwnerOrMentorOf(resource.data.user_id) &&
+                       (!('user_id' in request.resource.data) || request.resource.data.user_id == resource.data.user_id);
+
+      match /messages/{messageId} {
+        allow read, update, delete: if isSignedIn() &&
+                                       exists(/databases/$(database)/documents/support_tickets/$(ticketId)) &&
+                                       isOwnerOrMentorOf(get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.user_id);
+        allow create: if isSignedIn() &&
+                         exists(/databases/$(database)/documents/support_tickets/$(ticketId)) &&
+                         isOwnerOrMentorOf(get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.user_id);
+      }
+    }
+
+    match /weekly_tasks/{taskId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /master_plans/{id} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /cycle_kpis/{id} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /biblical_logs/{id} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /sunday_reviews/{docId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /learning_progress/{docId} {
+      allow read, update, delete: if isSignedIn() && isOwnerOrMentorOf(resource.data.user_id);
+      allow create: if isSignedIn() && isOwnerOrMentorOf(request.resource.data.user_id);
+    }
+
+    match /group_sessions/{sessionId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isMentor() || isAdmin();
+    }
+
+    // Global collections
+    match /system_settings/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /announcements/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /external_links/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /ai_configs/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Audit and Error logs immutability rules
+    match /audit_logs/{id} {
+      allow create: if isSignedIn();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /error_logs/{id} {
+      allow create: if isSignedIn();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Agenda (mentor_slots)
+    match /mentor_slots/{slotId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isMentor();
+      allow update: if isMentor() || (
+        isSignedIn() &&
+        resource.data.status == 'available' &&
+        request.resource.data.status == 'reserved' &&
+        request.resource.data.client_id == request.auth.uid
+      );
+    }
+
+    match /fixed_schedules/{scheduleId} {
+      allow read: if isSignedIn();
+      allow create, update: if isMentor() && (request.resource.data.mentor_id == request.auth.uid || isAdmin());
+      allow delete: if isMentor() && (resource.data.mentor_id == request.auth.uid || isAdmin());
+    }
+
+    match /session_transcripts/{transcriptId} {
+      allow read, write: if isMentor() && (resource == null || resource.data.mentor_id == request.auth.uid || isAdmin());
+    }
+
+    match /session_1on1_bookings/{bookingId} {
+      allow read: if isSignedIn() && (resource.data.client_id == request.auth.uid || resource.data.mentor_id == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.client_id == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.client_id == request.auth.uid || resource.data.mentor_id == request.auth.uid || isAdmin());
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.client_id == request.auth.uid);
+    }
+
+    // Groups and invites
+    match /groups/{groupId} {
+      allow read, write: if isMentor();
+    }
+
+    match /invites/{inviteId} {
+      allow read: if isMentor() || (isSignedIn() && (resource.data.email == request.auth.token.email || resource.data.invited_uid == request.auth.uid));
+      allow write: if isMentor();
     }
   }
 }

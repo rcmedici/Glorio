@@ -4,7 +4,8 @@
  */
 
 export type UserRole = 'client' | 'mentor' | 'admin';
-export type ProcessType = 'free_support' | 'annual_app' | 'consultoria_individual' | 'consultoria_grupo';
+export type ProcessType = 'grupo' | 'app' | 'individual';
+export type SupportedLocale = 'pt-BR' | 'en-US' | 'es-ES';
 
 export interface UserProfile {
   id: string;
@@ -29,6 +30,7 @@ export interface UserProfile {
   termsAccepted: boolean;
   termsVersion: string;
   termsAcceptedAt: string;
+  preferred_locale?: SupportedLocale;
   weightProfile: {
     startWeight: number;
     currentWeight: number;
@@ -44,6 +46,11 @@ export interface UserProfile {
     night_alert?: string;
   };
   profile_audit: string;
+  anamneseCompleted?: boolean;
+  currentJourneyStep?: number;
+  journey_stage_v2?: 1 | 2 | 3 | 4 | 5;
+  cycle_completed_count?: number;
+  metanoia_verified_at?: string;
   created_at: string;
 }
 
@@ -78,6 +85,7 @@ export interface DailyLogModel {
   oracao_acordar: boolean;
   leitura_biblica: boolean;
   sol_manha: boolean;
+  treino_ativacao: boolean;
   agua_500ml_jejum: boolean;
   sal_limao_jejum: boolean;
   banheiro_manha: boolean;
@@ -116,6 +124,9 @@ export interface DailyLogModel {
   bateria_manha: number;
   bateria_tarde: number;
   bateria_noite: number;
+  foco_manha?: number;
+  foco_tarde?: number;
+  foco_noite?: number;
   conversa_esposa: boolean;
   tempo_filhos: boolean;
   banho_higiene: boolean;
@@ -125,6 +136,22 @@ export interface DailyLogModel {
   qualificacao_dia: number;
   retrospectiva: string;
   audit: string;
+  biblical_understanding?: string;
+  reprocessing_result?: string;
+  day_reflection?: string;
+  emotions_difficulties?: string;
+  evitar?: string;
+  promover?: string;
+  vitorias_dia?: string;
+  pontos_melhor?: string;
+  horario_acordar?: string;
+  horario_dormir?: string;
+  wake_time?: string;
+  sleep_time?: string;
+  caffeine_delay_90m?: boolean;
+  knee_reprocessing_prayer?: boolean;
+  warm_light_night?: boolean;
+  cool_room_rem?: boolean;
 }
 
 export interface MomentModel {
@@ -237,3 +264,288 @@ export interface AiMemoryNodeModel {
   importance: number;
   created_at: string;
 }
+
+export interface SystemSettingsModel {
+  id?: string;
+  platform_name: string;
+  min_energy: string;
+  water_goal: string;
+  public_signup: boolean;
+  whatsapp_support: string;
+  terms_version: string;
+  login_terms_notice: string;
+  terms_modal_text: string;
+  store_ios_url: string;
+  store_android_url: string;
+  amazon_book_url: string;
+  app_subscription_url: string;
+  mentorship_1_1_url: string;
+}
+
+export interface CrisisInteraction {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+}
+
+export interface CrisisRecord {
+  id?: string;
+  user_id: string;
+  log_date: string; // YYYY-MM-DD
+  status: 'ocorrida' | 'preparacao';
+  breath_cycles_completed: number;
+  description: string;
+  ai_interactions: CrisisInteraction[];
+  interactions_count: number;
+  current_step?: 1 | 2 | 3 | 4;
+  completion_status?: 'interrompida' | 'concluida' | 'em_andamento';
+  ai_command?: string;
+  post_execution_feedback?: string;
+  post_execution_state?: number;
+  completed_at?: string;
+  aborted_at?: string;
+  created_at: string;
+}
+
+export interface ShareCardSnapshot {
+  id: string;
+  user_id: string;
+  stage_number: number;
+  stage_name: string;
+  patente: string;
+  nivel: number;
+  victory_text: string;
+  next_challenge_text: string;
+  verse_text: string;
+  verse_ref: string;
+  corpo: { baseline: number; current: number };
+  mente: { baseline: number; current: number };
+  espirito: { baseline: number; current: number };
+  streak_days: number;
+  adherence_pct: number;
+  created_at: string;
+}
+
+export interface InviteModel {
+  id?: string;
+  full_name: string;
+  email: string;
+  modality: 'individual' | 'grupo' | 'app';
+  group_id?: string;
+  status: 'pending' | 'accepted';
+  created_at: string;
+}
+
+export interface MentorSlotModel {
+  id?: string;
+  mentor_id: string;
+  day_label: string;
+  time: string;
+  status: 'available' | 'reserved';
+  client_id?: string;
+  client_name?: string;
+  created_at: string;
+}
+
+export interface AnnualPurposeMedia {
+  url: string;
+  caption?: string;
+  updated_at: string;
+}
+
+export interface MasterPlanObjective {
+  id: string;
+  title: string;
+  smart_description: string;
+  category: string;
+  dependency: string;
+  protection: string;
+  acceleration: string;
+  completed: boolean;
+}
+
+export interface MasterPlanGoal {
+  id: string;
+  title: string;
+  target_value: number;
+  current_value: number;
+  unit: string;
+  deadline: string;
+  completed: boolean;
+}
+
+export interface MasterPlanTask {
+  id: string;
+  title: string;
+  priority: 'alta' | 'media' | 'baixa';
+  completed: boolean;
+}
+
+export interface AllianceTableArtifacts {
+  fixed_cost: number;
+  sanitization: string;
+  peace_reserve: number;
+  compensatory_cut: string;
+}
+
+export interface MasterPlanModel {
+  id?: string;
+  user_id: string;
+  annual_purpose_text: string;
+  annual_purpose_media?: AnnualPurposeMedia;
+  objectives: MasterPlanObjective[]; // up to 5
+  goals: MasterPlanGoal[]; // up to 3
+  tasks: MasterPlanTask[]; // up to 5
+  alliance_artifacts: AllianceTableArtifacts;
+  cycle_completed: boolean;
+  metanoia_verified: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CycleReviewKpi {
+  id?: string;
+  user_id: string;
+  cycle_number: number;
+  review_date: string;
+  adherence_score: number;
+  energy_score: number;
+  notes: string;
+  created_at: string;
+}
+
+export interface GlorioPanelSnapshot {
+  id?: string;
+  user_id: string;
+  panel_type: string;
+  data: Record<string, any>;
+  created_at: string;
+}
+
+export interface AnnouncementReadModel {
+  id?: string;
+  user_id: string;
+  announcement_id: string;
+  read_at: string;
+}
+
+export interface SupportMessageModel {
+  id?: string;
+  sender_id: string;
+  sender_name: string;
+  message: string;
+  created_at: string;
+}
+
+export interface SupportTicketModel {
+  id?: string;
+  user_id: string;
+  category: 'tecnico' | 'financeiro' | 'administrativo' | 'comercial';
+  subject: string;
+  status: 'open' | 'closed';
+  messages: SupportMessageModel[];
+  created_at: string;
+  updated_at: string;
+}
+
+export type DecisionQuadrant = 'essencial' | 'importante' | 'relevante' | 'pendencia';
+
+export interface WeeklyTaskItem {
+  id: string;
+  user_id: string;
+  week_key: string;
+  scheduled_date: string;
+  quadrant: DecisionQuadrant;
+  title: string;
+  notes?: string;
+  completed: boolean;
+  completed_at?: string;
+  carried_from_sunday?: boolean;
+  goal_id?: string;
+}
+
+export interface SundayReviewRecord {
+  id?: string;
+  user_id: string;
+  week_key: string;
+  review_date: string;
+  pending_tasks_count: number;
+  replanned_notes: string;
+  audit: string;
+  created_at: string;
+}
+
+export interface LearningModuleItem {
+  id: string;
+  stage_number: number;
+  age_range?: string;
+  theme: string;
+  explanatory_text: string;
+  video_url?: string;
+  opening_mode: 'modal' | 'fullscreen' | 'inline';
+}
+
+export interface LearningProgressRecord {
+  id?: string;
+  user_id: string;
+  module_id: string;
+  completed: boolean;
+  completed_at?: string;
+  updated_at: string;
+}
+
+export interface GroupSessionEventModel {
+  id?: string;
+  title: string;
+  description: string;
+  start_at_iso: string;
+  end_at_iso: string;
+  timezone: string;
+  meet_url?: string;
+  youtube_url?: string;
+  status: 'scheduled' | 'live' | 'finished';
+  updated_at: string;
+}
+
+export interface FixedScheduleRuleModel {
+  id?: string;
+  mentor_id: string;
+  client_id?: string;
+  day_of_week: string; // 'segunda', 'terca', etc.
+  time: string; // 'HH:MM'
+  timezone: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface Session1on1BookingModel {
+  id?: string;
+  mentor_id: string;
+  client_id: string;
+  scheduled_start_iso: string;
+  scheduled_end_iso: string;
+  timezone: string;
+  meet_url?: string;
+  calendar_event_id?: string;
+  status: 'scheduled' | 'cancelled' | 'completed';
+  reprocessing_phase: '3P' | '1P';
+  created_at: string;
+}
+
+export interface SessionTranscriptIngestModel {
+  id?: string;
+  session_id?: string;
+  mentor_id: string;
+  client_id: string;
+  transcript_text: string;
+  summary?: string;
+  organizer_id: string;
+  created_at: string;
+}
+
+
+
+
+
+
+
